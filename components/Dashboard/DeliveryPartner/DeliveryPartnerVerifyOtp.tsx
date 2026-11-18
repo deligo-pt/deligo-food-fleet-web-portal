@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { emptyOtp, OTP_GRID_CLASS, OTP_INPUT_CLASS, OTP_LENGTH } from "@/consts/otp.const";
 import { useTranslation } from "@/hooks/use-translation";
 import { resendOtpReq, verifyOtpReq } from "@/services/auth/auth";
 import { motion } from "framer-motion";
@@ -23,7 +24,7 @@ export default function DeliveryPartnerVerifyOtp({ email }: { email: string }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [timer, setTimer] = useState(300);
-  const [otp, setOtp] = useState(["", "", "", ""]);
+  const [otp, setOtp] = useState(emptyOtp);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const canResend = timer <= 0;
 
@@ -41,7 +42,7 @@ export default function DeliveryPartnerVerifyOtp({ email }: { email: string }) {
       const newOtp = [...otp];
       newOtp[index] = value;
       setOtp(newOtp);
-      if (value && index < 3) inputRefs.current[index + 1]?.focus();
+      if (value && index < OTP_LENGTH - 1) inputRefs.current[index + 1]?.focus();
     }
   };
 
@@ -60,7 +61,7 @@ export default function DeliveryPartnerVerifyOtp({ email }: { email: string }) {
     const toastId = toast.loading("Verifying OTP...");
     const finalOtp = otp.join("");
 
-    if (finalOtp.length === 4) {
+    if (finalOtp.length === OTP_LENGTH) {
       const result = await verifyOtpReq({
         email,
         otp: finalOtp,
@@ -79,25 +80,26 @@ export default function DeliveryPartnerVerifyOtp({ email }: { email: string }) {
       toast.error(result.message || "OTP verification failed", { id: toastId });
       setIsSubmitting(false);
     } else {
-      toast.error("Please enter a valid 4-digit OTP", { id: toastId });
+      toast.error(t("otpInvalidCode"), { id: toastId });
       setIsSubmitting(false);
     }
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    const pastedData = e.clipboardData.getData("text").trim();
+    // Keep digits only, so "123 456" or "Code: 123456" also pastes.
+    const pastedData = e.clipboardData.getData("text").replace(/\D/g, "");
 
-    if (/^\d+$/.test(pastedData)) {
-      const codeDigits = pastedData.slice(0, 4).split("");
+    if (pastedData) {
+      const codeDigits = pastedData.slice(0, OTP_LENGTH).split("");
 
       const newOtp = [...otp];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < OTP_LENGTH; i++) {
         newOtp[i] = codeDigits[i] || "";
       }
       setOtp(newOtp);
 
-      const targetIndex = Math.min(codeDigits.length, 3);
+      const targetIndex = Math.min(codeDigits.length, OTP_LENGTH - 1);
       inputRefs.current[targetIndex]?.focus();
     }
   };
@@ -159,14 +161,14 @@ export default function DeliveryPartnerVerifyOtp({ email }: { email: string }) {
             {t("verify_delivery_partner_email")}
           </CardTitle>
           <CardDescription className="text-center">
-            {t("otp4DigitCode")}
+            {t("otpEnterCode")}
           </CardDescription>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6 py-6">
             {/* OTP Inputs */}
-            <div className="flex justify-center gap-4">
+            <div className={OTP_GRID_CLASS}>
               {otp.map((digit, index) => (
                 <div
                   key={index}
@@ -174,6 +176,9 @@ export default function DeliveryPartnerVerifyOtp({ email }: { email: string }) {
                 >
                   <Input
                     type="text"
+                    inputMode="numeric"
+                    autoComplete={index === 0 ? "one-time-code" : "off"}
+                    aria-label={`${t("verifyOTP")} ${index + 1}/${OTP_LENGTH}`}
                     maxLength={1}
                     value={digit}
                     onChange={(e) => handleChange(e.target.value, index)}
@@ -182,7 +187,7 @@ export default function DeliveryPartnerVerifyOtp({ email }: { email: string }) {
                     ref={(el) => {
                       inputRefs.current[index] = el;
                     }}
-                    className="w-14 h-14 text-center text-2xl font-bold rounded-xl border border-gray-300 shadow-sm bg-white focus-visible:ring-2 focus-visible:ring-[#DC3173]/70 focus-visible:border-[#DC3173] group-hover:border-[#DC3173]/50 transition-all duration-300"
+                    className={OTP_INPUT_CLASS}
                   />
 
                   {/* Glowing animated ring when focused */}

@@ -627,8 +627,9 @@ export const pt = {
 
     // verify otp
     verifyOTP: "Verificar OTP",
-    otp4DigitCode:
-        "Introduza o código de 4 dígitos enviado para o seu email",
+    otpEnterCode:
+        "Introduza o código de 6 dígitos enviado para o seu email",
+    otpInvalidCode: "Introduza o código completo de 6 dígitos",
     expired: "Expirado",
     remaining: "restante",
     resendOTP: "Reenviar OTP",
