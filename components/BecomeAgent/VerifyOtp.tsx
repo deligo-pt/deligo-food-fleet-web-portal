@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { emptyOtp, OTP_GRID_CLASS, OTP_INPUT_CLASS, OTP_LENGTH } from "@/consts/otp.const";
 import { useTranslation } from "@/hooks/use-translation";
 import { resendOtpReq, verifyOtpReq } from "@/services/auth/auth";
 import { setCookie } from "@/utils/cookies";
@@ -23,7 +24,7 @@ export default function VerifyOtp({ email }: { email: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [timer, setTimer] = useState(getExpiryTime() || 0);
-  const [otp, setOtp] = useState(["", "", "", ""]);
+  const [otp, setOtp] = useState(emptyOtp);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const canResend = timer <= 0;
@@ -41,7 +42,7 @@ export default function VerifyOtp({ email }: { email: string }) {
       const newOtp = [...otp];
       newOtp[index] = value;
       setOtp(newOtp);
-      if (value && index < 3) inputRefs.current[index + 1]?.focus();
+      if (value && index < OTP_LENGTH - 1) inputRefs.current[index + 1]?.focus();
     }
   };
 
@@ -59,8 +60,9 @@ export default function VerifyOtp({ email }: { email: string }) {
     setIsSubmitting(true);
 
     const finalOtp = otp.join("");
-    if (finalOtp.length !== 4) {
-      toast.error("Please enter a valid 4-digit OTP");
+    if (finalOtp.length !== OTP_LENGTH) {
+      toast.error(t("otpInvalidCode"));
+      setIsSubmitting(false);
       return;
     }
 
@@ -79,6 +81,7 @@ export default function VerifyOtp({ email }: { email: string }) {
     if (!result?.success) {
       toast.error(result.message || "OTP verification failed", { id: toastId });
       removeLocalOtpExpiry();
+      setIsSubmitting(false);
       return;
     }
 
@@ -100,18 +103,19 @@ export default function VerifyOtp({ email }: { email: string }) {
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    const pastedData = e.clipboardData.getData("text").trim();
+    // Keep digits only, so "123 456" or "Code: 123456" also pastes.
+    const pastedData = e.clipboardData.getData("text").replace(/\D/g, "");
 
-    if (/^\d+$/.test(pastedData)) {
-      const codeDigits = pastedData.slice(0, 4).split("");
+    if (pastedData) {
+      const codeDigits = pastedData.slice(0, OTP_LENGTH).split("");
 
       const newOtp = [...otp];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < OTP_LENGTH; i++) {
         newOtp[i] = codeDigits[i] || "";
       }
       setOtp(newOtp);
 
-      const targetIndex = Math.min(codeDigits.length, 3);
+      const targetIndex = Math.min(codeDigits.length, OTP_LENGTH - 1);
       inputRefs.current[targetIndex]?.focus();
     }
   };
@@ -159,13 +163,13 @@ export default function VerifyOtp({ email }: { email: string }) {
             <CardTitle className="text-2xl font-semibold text-[#DC3173]">
               {t("verifyOTP")}
             </CardTitle>
-            <p className="text-gray-500 text-sm mt-1">{t("otp4DigitCode")}</p>
+            <p className="text-gray-500 text-sm mt-1">{t("otpEnterCode")}</p>
           </CardHeader>
 
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* OTP Inputs */}
-              <div className="flex justify-center gap-4">
+              <div className={OTP_GRID_CLASS}>
                 {otp.map((digit, index) => (
                   <div
                     key={index}
@@ -173,6 +177,9 @@ export default function VerifyOtp({ email }: { email: string }) {
                   >
                     <Input
                       type="text"
+                      inputMode="numeric"
+                      autoComplete={index === 0 ? "one-time-code" : "off"}
+                      aria-label={`${t("verifyOTP")} ${index + 1}/${OTP_LENGTH}`}
                       maxLength={1}
                       value={digit}
                       onChange={(e) => handleChange(e.target.value, index)}
@@ -181,7 +188,7 @@ export default function VerifyOtp({ email }: { email: string }) {
                       ref={(el) => {
                         inputRefs.current[index] = el;
                       }}
-                      className="w-14 h-14 text-center text-2xl font-bold rounded-xl border border-gray-300 shadow-sm bg-white focus-visible:ring-2 focus-visible:ring-[#DC3173]/70 focus-visible:border-[#DC3173] group-hover:border-[#DC3173]/50 transition-all duration-300"
+                      className={OTP_INPUT_CLASS}
                     />
 
                     {/* Glowing animated ring when focused */}
