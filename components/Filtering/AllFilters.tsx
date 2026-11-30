@@ -27,12 +27,15 @@ interface IProps {
     items: { label: string; value: string }[];
   }[];
   searchPlaceholder?: string;
+  /** Extra buttons, after Sort and Filters. */
+  actions?: React.ReactNode;
 }
 
 export default function AllFilters({
   sortOptions,
   filterOptions,
   searchPlaceholder,
+  actions,
 }: IProps) {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
@@ -149,6 +152,8 @@ export default function AllFilters({
               )?.length || ""}
             </Button>
           )}
+
+          {actions}
         </div>
       </div>
 
