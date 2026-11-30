@@ -25,7 +25,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useRouter } from "next/navigation";
 
 
-type PaymentMethod = "CASH" | "BANK_TRANSFER" | "MOBILE_BANKING" | "OTHER";
+type PaymentMethod = "BANK_TRANSFER" | "MOBILE_BANKING" | "OTHER";
 
 interface SettleProps {
     isOpen: boolean;
@@ -40,14 +40,13 @@ const SettlePayoutModal = ({ isOpen, onClose, payoutId }: SettleProps) => {
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [file, setFile] = useState<File | null>(null);
-    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("BANK_TRANSFER");
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | "">("");
     const [referenceId, setReferenceId] = useState("");
     const [remarks, setRemarks] = useState("");
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const PAYMENT_METHODS: { value: PaymentMethod; labelKey: string; fallback: string }[] = [
         { value: "BANK_TRANSFER", labelKey: "bank_transfer", fallback: t("bank_transfer") },
         { value: "MOBILE_BANKING", labelKey: "mobile_banking", fallback: t("mobile_banking") },
-        { value: "CASH", labelKey: "cash", fallback: t("cash") },
         { value: "OTHER", labelKey: "other", fallback: t("other") },
     ];
 
@@ -66,7 +65,7 @@ const SettlePayoutModal = ({ isOpen, onClose, payoutId }: SettleProps) => {
     // in resetForm / handleClose:
     const resetForm = () => {
         clearFile();
-        setPaymentMethod("BANK_TRANSFER");
+        setPaymentMethod("");
         setReferenceId("");
         setRemarks("");
     };

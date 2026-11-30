@@ -1,5 +1,6 @@
 "use client";
 
+import AccountActivity from "@/components/Profile/AccountActivity";
 import ProfileDoc from "@/components/Profile/ProfileDoc";
 import { ProfileInfoRow } from "@/components/Profile/ProfileInfoRow";
 import ProfilePhotoUpload from "@/components/Profile/ProfilePhotoUpload";
@@ -293,18 +294,7 @@ export default function Profile({ agent, agreementsData, currentAgreement = null
             icon={ClockIcon}
             delay={0.35}
           >
-            <div className="space-y-1">
-              <ProfileInfoRow
-                label={t("account_created")}
-                value={new Date(agent.createdAt).toLocaleDateString()}
-                icon={CalendarIcon}
-              />
-              <ProfileInfoRow
-                label={t("two_factor_auth")}
-                value={agent.twoFactorEnabled ? "Enabled" : "Disabled"}
-                icon={ShieldCheckIcon}
-              />
-            </div>
+            <AccountActivity agent={agent} />
           </ProfileSection>
 
           {/* Agreements Section */}
