@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import DashboardPageHeader from "@/components/common/DashboardPageHeader/DashboardPageHeader";
 import AllFilters from "@/components/Filtering/AllFilters";
 import { useTranslation } from "@/hooks/use-translation";
+import { useStore } from "@/store/store";
 import { getSortOptions } from "@/utils/sortOptions";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -15,7 +15,10 @@ import {
     TRiderSettlement,
 } from "./getRiderSettlementColumns";
 import ExportPayouts from "./ExportPayouts";
-import { generatePaymentPDF } from "@/utils/pdf/generatePaymentPDF";
+import { generatePayoutPDF } from "@/utils/pdf/generatePayoutPDF";
+import { getSinglePayout } from "@/services/dashboard/deliveryPartner/deliveryPartner";
+import type { TRiderSettlement as TRiderSettlementDetails } from "@/types/payout.type";
+import { toast } from "sonner";
 
 interface IProps {
     partners: TDeliveryPartner[];
@@ -24,9 +27,25 @@ interface IProps {
 
 const DeliveryPartnerPayouts = ({ payouts }: IProps) => {
     const { t } = useTranslation();
+    const lang = useStore((state) => state.lang);
     const router = useRouter();
 
     const sortOptions = getSortOptions(t);
+
+    // The list has the orders and the fleet manager only as ids, so the
+    // statement is made from the payout's full details.
+    const downloadStatement = async (row: TRiderSettlement) => {
+        const toastId = toast.loading(t("statement_preparing"));
+        try {
+            const payout = (await getSinglePayout(row._id)) as Partial<TRiderSettlementDetails>;
+            if (!payout?._id) throw new Error("Payout details not loaded");
+            generatePayoutPDF(payout as TRiderSettlementDetails, t, lang);
+            toast.success(t("statement_done"), { id: toastId });
+        } catch (error) {
+            console.error("Statement download failed:", error);
+            toast.error(t("statement_failed"), { id: toastId });
+        }
+    };
 
     const columns = getRiderSettlementColumns({
         t,
@@ -34,9 +53,7 @@ const DeliveryPartnerPayouts = ({ payouts }: IProps) => {
             const id = row.payoutId || row._id;
             router.push(`/agent/delivery-partner-payouts/${id}`);
         },
-        onDownloadStatement: (row) => {
-            generatePaymentPDF(row as any);
-        },
+        onDownloadStatement: downloadStatement,
     });
 
     return (

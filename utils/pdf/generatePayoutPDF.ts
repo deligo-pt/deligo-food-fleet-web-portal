@@ -1,11 +1,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { TRiderSettlement } from "@/types/payout.type";
-import { formatPrice } from "@/utils/formatPrice";
 import { format } from "date-fns";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-export const generatePayoutPDF = (payment: TRiderSettlement) => {
+type TFn = (key: string) => string;
+
+/** "DELIVERED" → its translation; a status the panel doesn't know stays as it is. */
+const statusLabel = (prefix: string, status: string | undefined, t: TFn) => {
+    if (!status) return "—";
+    const key = `${prefix}${status.toLowerCase()}`;
+    const text = t(key);
+    return text === key ? status : text;
+};
+
+/** The rider's payout statement, in the panel's language. */
+export const generatePayoutPDF = (payment: TRiderSettlement, t: TFn, lang: "en" | "pt") => {
+    // € after the number: jsPDF measures it too narrow, so before it the two touch.
+    const euro = (value: number) =>
+        `${(Number(value) || 0).toLocaleString(lang === "pt" ? "pt-PT" : "en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })} €`;
+
     const doc = new jsPDF("p", "mm", "a4");
 
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -17,7 +34,7 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
     const partnerName = `${partner?.name?.firstName || ""} ${partner?.name?.lastName || ""}`.trim() || "—";
     const managerName = `${manager?.name?.firstName || ""} ${manager?.name?.lastName || ""}`.trim() || "—";
     const totalAmount = payment.totalAmount ?? 0;
-    const settlementId = payment._id?.slice(-10).toUpperCase() || "—";
+    const settlementId = payment._id?.slice(-8).toUpperCase() || "—";
 
     // ── Header ──────────────────────────────────────────────
     const headerTop = 15;
@@ -69,7 +86,7 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11);
     doc.text(
-        "Comprovativo de Liquidação do Estafeta",
+        t("statement_title"),
         pageWidth - marginX,
         headerTop + 5,
         { align: "right" }
@@ -78,7 +95,7 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.text(
-        `Gerado em: ${format(new Date(), "yyyy-MM-dd")}`,
+        `${t("statement_generated")}: ${format(new Date(), "yyyy-MM-dd")}`,
         pageWidth - marginX,
         headerTop + 11,
         { align: "right" }
@@ -94,49 +111,54 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    doc.text("Resumo da liquidação", marginX, y);
+    doc.text(t("statement_summary"), marginX, y);
 
     y += 6;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
 
-    doc.text(`Estafeta: ${partnerName}`, marginX, y);
+    doc.text(`${t("statement_rider")}: ${partnerName}`, marginX, y);
     y += 5;
-    doc.text(`ID Estafeta: ${partner?.userId || "—"}`, marginX, y);
+    doc.text(`${t("statement_rider_id")}: ${partner?.userId || "—"}`, marginX, y);
     y += 5;
     if (partner?.email) {
-        doc.text(`Email: ${partner.email}`, marginX, y);
+        doc.text(`${t("statement_email")}: ${partner.email}`, marginX, y);
         y += 5;
     }
     if (partner?.contactNumber) {
-        doc.text(`Contacto: ${partner.contactNumber}`, marginX, y);
+        doc.text(`${t("statement_contact")}: ${partner.contactNumber}`, marginX, y);
         y += 5;
     }
-    doc.text(`ID Liquidação: ${settlementId}`, marginX, y);
+    doc.text(`${t("statement_id")}: ${settlementId}`, marginX, y);
     y += 5;
-    doc.text(`Iniciado por: ${managerName} (${manager?.userId || "—"})`, marginX, y);
+    doc.text(`${t("statement_initiated_by")}: ${managerName} (${manager?.userId || "—"})`, marginX, y);
     y += 5;
-    doc.text(`Montante total: €${formatPrice(totalAmount)}`, marginX, y);
+    doc.text(`${t("statement_total")}: ${euro(totalAmount)}`, marginX, y);
     y += 5;
     doc.text(
-        `Estado: ${payment.status === "PAID" ? "Pago" : payment.status}`,
+        `${t("statement_status")}: ${statusLabel("payout_export_status_", payment.status, t)}`,
         marginX,
         y
     );
+
+    if (payment.paymentDate) {
+        y += 5;
+        doc.text(`${t("statement_payment_date")}: ${format(new Date(payment.paymentDate), "yyyy-MM-dd")}`, marginX, y);
+    }
 
     // ── Orders breakdown table ──────────────────────────────
     y += 12;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    doc.text("Detalhe por encomenda", marginX, y);
+    doc.text(t("statement_breakdown"), marginX, y);
     y += 4;
 
     const breakdownRows =
         payment.breakdown?.map((item) => [
             item.orderId || "—",
-            `€${formatPrice(item.grossEarnings)}`,
-            `€${formatPrice(item.fleetFee)}`,
-            `€${formatPrice(item.riderSlice)}`,
+            euro(item.grossEarnings),
+            euro(item.fleetFee),
+            euro(item.riderSlice),
         ]) || [];
 
     // Fallback: if no breakdown, show orderIds only
@@ -153,7 +175,7 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
 
     autoTable(doc, {
         startY: y,
-        head: [["Nº Encomenda", "Ganhos Brutos", "Taxa Frota", "Parte Estafeta"]],
+        head: [[t("statement_order_no"), t("statement_gross"), t("statement_fleet_fee"), t("statement_rider_share")]],
         body:
             breakdownRows.length > 0
                 ? breakdownRows
@@ -170,7 +192,7 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
         alternateRowStyles: {
             fillColor: [245, 245, 245],
         },
-        margin: { left: marginX, right: marginX },
+        margin: { left: marginX, right: marginX, bottom: 32 },
     });
 
     // ── Included orders (status + date) ─────────────────────
@@ -179,15 +201,15 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
     if (payment.orderIds?.length) {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(12);
-        doc.text("Encomendas incluídas", marginX, afterBreakdownY);
+        doc.text(t("statement_orders"), marginX, afterBreakdownY);
         afterBreakdownY += 4;
 
         autoTable(doc, {
             startY: afterBreakdownY,
-            head: [["Nº Encomenda", "Estado", "Data"]],
+            head: [[t("statement_order_no"), t("statement_status"), t("statement_date")]],
             body: payment.orderIds.map((o) => [
                 o.orderId || "—",
-                o.orderStatus || "—",
+                statusLabel("statement_order_", o.orderStatus, t),
                 o.createdAt ? format(new Date(o.createdAt), "yyyy-MM-dd") : "—",
             ]),
             styles: {
@@ -202,17 +224,23 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
             alternateRowStyles: {
                 fillColor: [245, 245, 245],
             },
-            margin: { left: marginX, right: marginX },
+            margin: { left: marginX, right: marginX, bottom: 32 },
         });
 
         afterBreakdownY = (doc as any).lastAutoTable.finalY + 12;
+    }
+
+    // Long tables: the amount and the note must not run into each other.
+    if (afterBreakdownY > 262) {
+        doc.addPage();
+        afterBreakdownY = 25;
     }
 
     // ── Final amount ────────────────────────────────────────
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
     doc.text(
-        `Valor a pagar ao estafeta: €${formatPrice(totalAmount)}`,
+        `${payment.status === "PAID" ? t("statement_amount_paid") : t("statement_amount_due")}: ${euro(totalAmount)}`,
         pageWidth - marginX,
         afterBreakdownY,
         { align: "right" }
@@ -223,7 +251,7 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
     doc.setFontSize(9);
     doc.setTextColor(80);
     doc.text(
-        "Este é um extrato de liquidação automatizado para estafetas da DeliGo Food.",
+        t("statement_note"),
         pageWidth / 2,
         270,
         { align: "center" }
@@ -236,7 +264,7 @@ export const generatePayoutPDF = (payment: TRiderSettlement) => {
         doc.setPage(i);
         doc.setFontSize(8);
         doc.setTextColor(150);
-        doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, 290, {
+        doc.text(t("statement_page").replace("{page}", String(i)).replace("{pages}", String(pageCount)), pageWidth / 2, 290, {
             align: "center",
         });
     }
