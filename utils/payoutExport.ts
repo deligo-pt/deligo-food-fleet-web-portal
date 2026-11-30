@@ -65,7 +65,6 @@ const getColumns = (t: TFn): IColumn[] => [
   { key: "amount", kind: "money", width: 13, value: amountOf },
   { key: "status", kind: "text", width: 13, value: (r) => statusOf(r, t) },
   { key: "created_at", kind: "date", width: 18, value: (r) => toDate(r.createdAt) },
-  { key: "payment_method", kind: "text", width: 18, value: (r) => label("payout_export_method_", r.paymentMethod, t) },
   { key: "payment_date", kind: "date", width: 18, value: (r) => toDate(r.paymentDate) },
 ];
 

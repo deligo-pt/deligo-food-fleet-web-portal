@@ -91,6 +91,7 @@ export interface TRiderSettlement {
     __v?: number;
 
     // optional fields that may appear after settlement
+    paymentDate?: string;
     payoutProof?: string | null;
     bankReferenceId?: string;
     remarks?: string;

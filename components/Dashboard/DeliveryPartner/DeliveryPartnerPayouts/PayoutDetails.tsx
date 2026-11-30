@@ -32,6 +32,7 @@ import { TRiderSettlement } from "@/types/payout.type";
 import SettlePayoutModal from "./SettlePayoutModal";
 import { useState } from "react";
 import { useTranslation } from "@/hooks/use-translation";
+import { useStore } from "@/store/store";
 import CancelPartnerPayoutModal from "./CancelPartnerPayoutModal";
 import { generatePayoutPDF } from "@/utils/pdf/generatePayoutPDF";
 
@@ -43,6 +44,7 @@ const PayoutDetails = ({ payout }: PayoutDetailsProps) => {
     const [settleId, setSettleId] = useState<string | null>(null);
     const [cancelId, setCancelId] = useState<string | null>(null);
     const { t } = useTranslation();
+    const lang = useStore((state) => state.lang);
 
     const getStatusStyles = (status: string) => {
         switch (status) {
@@ -472,7 +474,7 @@ const PayoutDetails = ({ payout }: PayoutDetailsProps) => {
 
                     {payout.status === "PAID" && (
                         <Button
-                            onClick={() => generatePayoutPDF(payout as TRiderSettlement)}
+                            onClick={() => generatePayoutPDF(payout as TRiderSettlement, t, lang)}
                             className="w-full bg-[#DC3173] hover:bg-[#DC3173]/90 text-white"
                         >
                             {t("download_statement")}
