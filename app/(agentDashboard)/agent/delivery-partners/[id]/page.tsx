@@ -1,23 +1,22 @@
 import { DeliveryPartnerDetails } from "@/components/Dashboard/DeliveryPartner/DeliveryPartnerDetails.tsx/DeliveryPartnerDetails";
 import { getDeliveryPartnerDetails } from "@/services/dashboard/deliveryPartner/deliveryPartner";
-import { getAllOrders } from "@/services/dashboard/order&deliveries/deliveries";
-import { queryStringFormatter } from "@/utils/formatter";
+import { getDeliveryPartnerOrders } from "@/services/dashboard/order&deliveries/partnerOrders";
 
 export default async function DeliveryPartnerDetailsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string; limit?: string }>;
 }) {
   const { id } = await params;
   const partnerData = await getDeliveryPartnerDetails(id);
 
-  const query = { deliveryPartnerId: partnerData?._id };
-  const queryString = queryStringFormatter(query);
-  const { data, meta } = await getAllOrders(queryString);
+  const orderResult = await getDeliveryPartnerOrders(partnerData?._id, await searchParams);
 
   return (
     <div>
-      <DeliveryPartnerDetails partner={partnerData} orderResult={{ data, meta }} />
+      <DeliveryPartnerDetails partner={partnerData} orderResult={orderResult} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useTransition } from "react";
 import { motion } from "framer-motion";
 import { CalendarClock, Info, X } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import { TMeta } from "@/types";
 
 interface Props {
     orderResult: {
+        success?: boolean;
         data: TOrder[];
         meta: TMeta;
     };
@@ -35,6 +36,9 @@ export default function DeliveryPartnerOrdersSection({
 }: Props) {
     const { t } = useTranslation();
     const router = useRouter();
+
+    // Changing page: the table shows its loader meanwhile.
+    const pageTransition = useTransition();
 
     const [isSelectMode, setIsSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -62,7 +66,8 @@ export default function DeliveryPartnerOrdersSection({
 
     const handleSelectAllSelectable = () => {
         const allSelectableIds = selectableOrders.map((o) => o._id);
-        setSelectedIds(allSelectableIds);
+        // Added to what is already selected on the other pages.
+        setSelectedIds((prev) => [...new Set([...prev, ...allSelectableIds])]);
     };
 
     const handleDeselect = () => {
@@ -214,7 +219,8 @@ export default function DeliveryPartnerOrdersSection({
                         meta={orderResult?.meta}
                         columns={columns}
                         getRowKey={(row) => row._id as string}
-                        emptyMessage={t("no_orders_found")}
+                        isRefreshing={pageTransition[0]}
+                        emptyMessage={t(orderResult?.success === false ? "orders_load_failed" : "no_orders_found")}
                         getRowClassName={(row) => {
                             if (!isSelectMode) return "";
                             const canSelect =
@@ -232,6 +238,8 @@ export default function DeliveryPartnerOrdersSection({
                         >
                             <PaginationComponent
                                 totalPages={orderResult.meta.totalPage as number}
+                                keepScroll
+                                transition={pageTransition}
                             />
                         </motion.div>
                     )}

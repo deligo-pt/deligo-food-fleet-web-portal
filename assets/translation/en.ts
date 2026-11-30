@@ -1377,6 +1377,8 @@ export const en = {
     agreement_signed_successfully: "Agreement signed successfully!",
 
     // Delivery Partner Payouts export
+    table_loading: "Loading...",
+    orders_load_failed: "The orders could not be loaded. Please reload the page.",
     statement_preparing: "Preparing the statement...",
     statement_failed: "The statement could not be created. Please try again.",
     statement_done: "Statement downloaded",
