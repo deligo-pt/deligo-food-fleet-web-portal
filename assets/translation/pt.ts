@@ -1541,6 +1541,8 @@ export const pt = {
     agreement_signed_successfully: "Acordo assinado com sucesso!",
 
     // Delivery Partner Payouts export
+    table_loading: "A carregar...",
+    orders_load_failed: "Não foi possível carregar os pedidos. Recarregue a página.",
     statement_preparing: "A preparar o extrato...",
     statement_failed: "Não foi possível criar o extrato. Tente novamente.",
     statement_done: "Extrato transferido",

@@ -35,6 +35,7 @@ import DeliveryPartnerOrdersSection from "./DeliveryPartnerOrdersSection";
 interface IProps {
   partner: TDeliveryPartner;
   orderResult: {
+    success?: boolean;
     data: TOrder[];
     meta: TMeta;
   }
