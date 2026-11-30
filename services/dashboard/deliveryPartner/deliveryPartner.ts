@@ -167,7 +167,7 @@ export const getAllDeliveryPartnerPayouts = async (
 };
 
 export const settlePartnerPayout = async (payoutId: string, payload: {
-  paymentMethod: 'CASH' | 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'OTHER',
+  paymentMethod: 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'OTHER',
   referenceId?: string,
   payoutProof?: string,
   remarks?: string
