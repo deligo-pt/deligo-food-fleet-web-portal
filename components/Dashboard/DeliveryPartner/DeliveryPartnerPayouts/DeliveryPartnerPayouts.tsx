@@ -14,6 +14,7 @@ import {
     getRiderSettlementColumns,
     TRiderSettlement,
 } from "./getRiderSettlementColumns";
+import ExportPayouts from "./ExportPayouts";
 import { generatePaymentPDF } from "@/utils/pdf/generatePaymentPDF";
 
 interface IProps {
@@ -51,7 +52,10 @@ const DeliveryPartnerPayouts = ({ payouts }: IProps) => {
                 />
             </motion.div>
 
-            <AllFilters sortOptions={sortOptions} />
+            <AllFilters
+                sortOptions={sortOptions}
+                actions={<ExportPayouts disabled={!payouts?.data?.length} />}
+            />
 
             <motion.div
                 initial={{ opacity: 0, y: 20 }}

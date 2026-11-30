@@ -46,6 +46,7 @@ export type TRiderSettlement = {
     payoutId?: string;
     amount?: number;
     paymentMethod?: string;
+    paymentDate?: string;
     userId?: {
         userId?: string;
         name?: { firstName?: string; lastName?: string };

@@ -6,6 +6,7 @@ import {
   IPartnersAnalyticsResponse,
   TDeliveryPartner,
 } from "@/types/delivery-partner.type";
+import type { TRiderSettlement } from "@/components/Dashboard/DeliveryPartner/DeliveryPartnerPayouts/getRiderSettlementColumns";
 import { catchAsync } from "@/utils/catchAsync";
 import {
   getAllEntityData,
@@ -135,6 +136,34 @@ export const getDeliveryPartnerPayouts = async (queryString: string) => {
   });
 
   return result;
+};
+
+/**
+ * Every payout, for the export: the page's search and sort, all pages. It
+ * fails rather than return part of the list.
+ */
+export const getAllDeliveryPartnerPayouts = async (
+  queryString: string,
+): Promise<{ success: boolean; data: TRiderSettlement[]; message?: string }> => {
+  const params = new URLSearchParams(queryString);
+  params.set("limit", "100");
+  const rows = new Map<string, TRiderSettlement>();
+  let total = 0;
+
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    params.set("page", String(page));
+    const result = await getDeliveryPartnerPayouts(params.toString());
+    if (!result.success) return { success: false, data: [], message: result.message };
+
+    (result.data as TRiderSettlement[]).forEach((row) => rows.set(row._id, row));
+    pages = result.meta?.totalPage ?? 1;
+    total = result.meta?.total ?? rows.size;
+  }
+
+  // The list changed between two pages, so some payouts were missed.
+  if (rows.size < total) return { success: false, data: [] };
+
+  return { success: true, data: [...rows.values()] };
 };
 
 export const settlePartnerPayout = async (payoutId: string, payload: {

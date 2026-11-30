@@ -1,4 +1,3 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatPrice } from "@/utils/formatPrice";
 import { format } from "date-fns";
 import {
@@ -7,7 +6,6 @@ import {
     CheckLine,
     EuroIcon,
     HashIcon,
-    UserIcon,
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TOrder } from "@/types/order-deliveries";
@@ -75,37 +73,6 @@ export function getOrderColumns({
                 </div>
             ),
             accessor: (order) => format(order.createdAt, "do MMM yyyy"),
-        },
-        {
-            header: (
-                <div className="text-[#DC3173] flex gap-2 items-center">
-                    <UserIcon className="w-4" />
-                    {t("customer")}
-                </div>
-            ),
-            accessor: (order) => (
-                <div className="flex items-center gap-3">
-                    <Avatar>
-                        <AvatarImage src={order.customerId?.profilePhoto} />
-                        <AvatarFallback>
-                            {order.customerId?.name?.firstName?.charAt(0)}
-                            {order.customerId?.name?.lastName?.charAt(0)}
-                        </AvatarFallback>
-                    </Avatar>
-                    <div>
-                        <div className="font-medium">
-                            {order.customerId?.name?.firstName || "N/A"}{" "}
-                            {order.customerId?.name?.lastName}
-                        </div>
-                        {order.deliveryAddress && (
-                            <div className="text-xs text-slate-500">
-                                {order.deliveryAddress.street || "-"},{" "}
-                                {order.deliveryAddress.city || "-"}
-                            </div>
-                        )}
-                    </div>
-                </div>
-            ),
         },
         {
             header: (
