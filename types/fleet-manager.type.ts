@@ -14,6 +14,7 @@ export type TFleetManager = {
 
   status: keyof typeof USER_STATUS;
   isEmailVerified: boolean;
+  isContactNumberVerified?: boolean;
   isDeleted: boolean;
   isUpdateLocked: boolean;
 

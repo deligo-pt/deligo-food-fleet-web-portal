@@ -3,6 +3,7 @@
 import AccountActivity from "@/components/Profile/AccountActivity";
 import ProfileDoc from "@/components/Profile/ProfileDoc";
 import { ProfileInfoRow } from "@/components/Profile/ProfileInfoRow";
+import ProfilePhone from "@/components/Profile/ProfilePhone";
 import ProfilePhotoUpload from "@/components/Profile/ProfilePhotoUpload";
 import { ProfileSection } from "@/components/Profile/ProfileSection";
 import { USER_STATUS } from "@/consts/user.const";
@@ -22,7 +23,6 @@ import {
   MailIcon,
   MapIcon,
   MapPinIcon,
-  PhoneIcon,
   ShieldCheckIcon,
   UserIcon,
 } from "lucide-react";
@@ -171,11 +171,7 @@ export default function Profile({ agent, agreementsData, currentAgreement = null
             delay={0.1}
           >
             <div className="space-y-1">
-              <ProfileInfoRow
-                label={t("phone_number")}
-                value={agent.contactNumber}
-                icon={PhoneIcon}
-              />
+              <ProfilePhone number={agent.contactNumber} verified={agent.isContactNumberVerified} />
               <ProfileInfoRow
                 label={t("email")}
                 value={agent.email}
