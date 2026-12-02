@@ -158,3 +158,13 @@ export const deleteFleetDocumentReq = async (
     }
 };
 
+/**
+ * The fleet manager finished the changes the admin allowed: closes the open
+ * correction request and locks the profile again. No body.
+ * Postman: Deligo Server > Corrections Request > 5. Confirm Corrections
+ */
+export const confirmCorrectionsReq = async (id: string) => {
+    return catchAsync(async () => {
+        return await serverFetch.patch(`/auth/${id}/confirm-corrections`);
+    });
+};
