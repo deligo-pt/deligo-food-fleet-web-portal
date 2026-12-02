@@ -17,6 +17,14 @@ export type TFleetManager = {
   isContactNumberVerified?: boolean;
   isDeleted: boolean;
   isUpdateLocked: boolean;
+  /** The admin's grant (Postman "Corrections Request"); open while `status` is `PENDING`. */
+  correctionRequest?: {
+    status?: "PENDING" | "FULFILLED" | string;
+    fields?: string[];
+    docTitles?: string[];
+    remarks?: string;
+    requestedAt?: string;
+  } | null;
 
   // Push notifications
   fcmTokens?: string[];

@@ -3,7 +3,8 @@
 import AccountActivity from "@/components/Profile/AccountActivity";
 import ProfileDoc from "@/components/Profile/ProfileDoc";
 import { ProfileInfoRow } from "@/components/Profile/ProfileInfoRow";
-import ProfilePhone from "@/components/Profile/ProfilePhone";
+import ProfilePhone, { isPhoneLocked } from "@/components/Profile/ProfilePhone";
+import ProfileChangesOpen from "@/components/Profile/ProfileChangesOpen";
 import ProfilePhotoUpload from "@/components/Profile/ProfilePhotoUpload";
 import { ProfileSection } from "@/components/Profile/ProfileSection";
 import { USER_STATUS } from "@/consts/user.const";
@@ -162,6 +163,8 @@ export default function Profile({ agent, agreementsData, currentAgreement = null
           </Button>
         </div>}
 
+        <ProfileChangesOpen userId={agent.userId} correctionRequest={agent.correctionRequest} />
+
         {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Personal Information */}
@@ -171,7 +174,7 @@ export default function Profile({ agent, agreementsData, currentAgreement = null
             delay={0.1}
           >
             <div className="space-y-1">
-              <ProfilePhone number={agent.contactNumber} verified={agent.isContactNumberVerified} />
+              <ProfilePhone userId={agent.userId} number={agent.contactNumber} locked={isPhoneLocked(agent)} />
               <ProfileInfoRow
                 label={t("email")}
                 value={agent.email}
