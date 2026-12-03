@@ -9,6 +9,7 @@ import { Clock, MapPin, Bike } from "lucide-react";
 import { formatDateTime } from '@/utils/formatter';
 import { motion } from 'framer-motion';
 import PaginationComponent from '@/components/Filtering/PaginationComponent';
+import { deliveryDistance, deliveryEstimatedTime } from "@/utils/deliveryStats";
 
 
 const PendingPickup = ({ deliveries }: { deliveries: any }) => {
@@ -73,7 +74,7 @@ const PendingPickup = ({ deliveries }: { deliveries: any }) => {
                             </div>
 
                             <span className="px-2 py-1 rounded-md bg-yellow-50 text-yellow-700 text-xs flex items-center gap-1">
-                                <Clock size={12} /> {t("eta")} {delivery?.remainingDeliveryTime || "0 min"}
+                                <Clock size={12} /> {t("eta")} {deliveryEstimatedTime(delivery)}
                             </span>
                         </div>
 
@@ -110,7 +111,7 @@ const PendingPickup = ({ deliveries }: { deliveries: any }) => {
 
                         <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
                             <div className="flex items-center gap-2">
-                                <Bike size={16} /> <span>{delivery?.distance || "0 KM"}</span>
+                                <Bike size={16} /> <span>{deliveryDistance(delivery)}</span>
                             </div>
                             <div className="text-xs text-gray-500">{t("items")}: {delivery?.items?.length || 0}</div>
                         </div>
