@@ -9,6 +9,7 @@ import AllFilters from "@/components/Filtering/AllFilters";
 import { formatDateTime } from "@/utils/formatter";
 import { motion } from 'framer-motion';
 import PaginationComponent from "@/components/Filtering/PaginationComponent";
+import { deliveryCompletedTime, deliveryDistance, deliveryFee } from "@/utils/deliveryStats";
 
 const DELIGO = "#DC3173";
 
@@ -95,11 +96,11 @@ const Delivered = ({ deliveries }: { deliveries: any }) => {
                         </div>
 
                         <div className="mt-4 flex items-center justify-between text-sm text-gray-700">
-                            <div className="flex items-center gap-2"><Bike size={16} color={DELIGO} /> {delivery?.distance || "0 KM"}</div>
-                            <div className="flex items-center gap-2"><Clock size={16} color={DELIGO} /> {delivery?.completedDeliveryTime || "0 min"}</div>
+                            <div className="flex items-center gap-2"><Bike size={16} color={DELIGO} /> {deliveryDistance(delivery)}</div>
+                            <div className="flex items-center gap-2"><Clock size={16} color={DELIGO} /> {deliveryCompletedTime(delivery)}</div>
                         </div>
 
-                        <div className="mt-2 text-sm font-semibold text-(--deligo)">€{delivery?.totalFee || 0}</div>
+                        <div className="mt-2 text-sm font-semibold text-(--deligo)">€{deliveryFee(delivery)}</div>
                     </div>
                 ))}
             </div>

@@ -12,6 +12,7 @@ import { StatusPill } from '@/utils/statusPill';
 import { Bike, Clock, MapPin, } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PaginationComponent from '@/components/Filtering/PaginationComponent';
+import { deliveryCompletedTime, deliveryDistance, deliveryEstimatedTime, deliveryFee, deliveryTripTime } from "@/utils/deliveryStats";
 
 const AllDeliveries = ({ deliveries }: { deliveries: any }) => {
     const { t } = useTranslation();
@@ -109,22 +110,22 @@ const AllDeliveries = ({ deliveries }: { deliveries: any }) => {
                         </div>
 
                         <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
-                            <div className="flex items-center gap-2"><Bike size={16} /> {delivery?.distance || "0 KM"}</div>
+                            <div className="flex items-center gap-2"><Bike size={16} /> {deliveryDistance(delivery)}</div>
 
                             {ESTIMATED_TIME_STATUSES.has(delivery?.orderStatus) ? (
                                 <div className="flex items-center gap-2 text-sm text-gray-600">
                                     <Clock size={16} />
-                                    {delivery?.estimatedDeliveryTime || "0 min"}
+                                    {deliveryEstimatedTime(delivery)}
                                 </div>
                             ) : ONGOING_STATUSES.has(delivery?.orderStatus) ? (
                                 <div className="flex items-center gap-2 text-sm text-blue-600">
                                     <Clock size={16} />
-                                    {delivery.remainingDeliveryTime || "0 min"}
+                                    {deliveryTripTime(delivery)}
                                 </div>
                             ) : delivery?.orderStatus === ORDER_STATUS.DELIVERED ? (
                                 <div className="flex items-center gap-2 text-sm text-green-600">
                                     <Clock size={16} />
-                                    {delivery?.completedDeliveryTime || "0 min"}
+                                    {deliveryCompletedTime(delivery)}
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2 text-sm text-green-600">
@@ -132,7 +133,7 @@ const AllDeliveries = ({ deliveries }: { deliveries: any }) => {
                                 </div>
                             )}
 
-                            <div className="text-sm font-semibold text-gray-900">€{delivery.totalFee || 0}</div>
+                            <div className="text-sm font-semibold text-gray-900">€{deliveryFee(delivery)}</div>
                         </div>
                     </div>
                 ))}
