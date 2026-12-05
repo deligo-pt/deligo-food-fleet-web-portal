@@ -1670,4 +1670,13 @@ export const pt = {
     pcc_d_photo: "Foto de perfil",
     pcc_d_store: "Foto da loja",
     pcc_d_menu: "Menu",
+    // All Deliveries grouped by rider (5 Dec 2026).
+    ad_customer_name: "Nome do cliente",
+    ad_rider_total: "Total do estafeta",
+    ad_grand_total: "Total de todos os estafetas",
+    ad_no_rider: "Ainda sem estafeta",
+    ad_orders: "pedidos",
+    ad_order_one: "pedido",
+    ad_riders: "estafetas",
+    ad_amount_hint: "Valor = taxa de entrega (IVA incl.)",
 };

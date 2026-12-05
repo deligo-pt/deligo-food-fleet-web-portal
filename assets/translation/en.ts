@@ -1506,4 +1506,13 @@ export const en = {
     pcc_d_photo: "Profile photo",
     pcc_d_store: "Store photo",
     pcc_d_menu: "Menu",
+    // All Deliveries grouped by rider (5 Dec 2026).
+    ad_customer_name: "Customer Name",
+    ad_rider_total: "Rider total",
+    ad_grand_total: "Total of all riders",
+    ad_no_rider: "No rider yet",
+    ad_orders: "orders",
+    ad_order_one: "order",
+    ad_riders: "riders",
+    ad_amount_hint: "Amount = delivery charge (VAT incl.)",
 };
