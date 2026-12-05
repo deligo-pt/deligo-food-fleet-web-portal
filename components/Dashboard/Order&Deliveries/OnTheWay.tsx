@@ -9,6 +9,7 @@ import { getSortOptions } from "@/utils/sortOptions";
 import { formatDateTime } from "@/utils/formatter";
 import { motion } from 'framer-motion';
 import PaginationComponent from "@/components/Filtering/PaginationComponent";
+import { deliveryDistance, deliveryTripTime } from "@/utils/deliveryStats";
 
 const OnTheWay = ({ deliveries }: { deliveries: any }) => {
     const { t } = useTranslation();
@@ -91,8 +92,8 @@ const OnTheWay = ({ deliveries }: { deliveries: any }) => {
 
                         {/* ROUTE STATS */}
                         <div className="mt-4 flex items-center justify-between text-sm text-gray-700">
-                            <div className="flex items-center gap-2"><Navigation size={16} /> {delivery?.distance || '0 KM'}</div>
-                            <div className="flex items-center gap-2"><Clock size={16} /> ETA {delivery.remainingDeliveryTime || "0 min"}</div>
+                            <div className="flex items-center gap-2"><Navigation size={16} /> {deliveryDistance(delivery)}</div>
+                            <div className="flex items-center gap-2"><Clock size={16} /> ETA {deliveryTripTime(delivery)}</div>
                         </div>
 
                         <div className="mt-2 text-xs text-gray-500">{t("time_elapsed")}: {delivery?.timeElapsed || "0 min"} • {t("speed")}: {delivery?.speed || "0 km/h"}</div>

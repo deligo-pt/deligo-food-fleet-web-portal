@@ -8,6 +8,7 @@ import AllFilters from "@/components/Filtering/AllFilters";
 import { formatDateTime } from "@/utils/formatter";
 import { motion } from 'framer-motion';
 import PaginationComponent from "@/components/Filtering/PaginationComponent";
+import { deliveryDistance } from "@/utils/deliveryStats";
 
 const DELIGO = "#DC3173";
 
@@ -98,7 +99,7 @@ const CancelledDeliveries = ({ deliveries }: { deliveries: any }) => {
 
                         <div className="mt-4 flex items-center justify-between text-sm text-gray-700">
                             <div className="flex items-center gap-2">
-                                <Bike size={16} color={DELIGO} /> <span>{delivery?.completedDeliveryTime || "0 min"}</span>
+                                <Bike size={16} color={DELIGO} /> <span>{deliveryDistance(delivery)}</span>
                             </div>
                             <div className="text-sm font-semibold text-red-500">{t("refund")} €{delivery?.refund || 0}</div>
                         </div>
