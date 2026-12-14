@@ -2,6 +2,7 @@
 import { messaging } from "@/config/firebase";
 import { getToken } from "firebase/messaging";
 import { getDeviceInfo } from "./getDeviceInfo";
+import { getFid } from "./fid";
 import { cleanupFirebaseDatabases } from "./firebaseDBCleanup";
 
 let isCleaning = false;
@@ -63,9 +64,14 @@ export async function getFcmToken(): Promise<string | null> {
   }
 }
 
+// What was last synced, as "fcmToken|fid". A new key (not the old token-only one) so
+// browsers that synced before FID support send their FID once.
+const SYNC_KEY = "deligo-fleet-push-sync";
+
 export async function updateFcmToken(
   accessToken: string,
-  token: string,
+  token: string | null,
+  fid: string | null,
 ): Promise<void> {
   try {
     const deviceInfo = await getDeviceInfo();
@@ -83,9 +89,11 @@ export async function updateFcmToken(
         "Content-Type": "application/json",
         "Authorization": `Bearer ${accessToken}`,
       },
+      // FID is the backend's device id; the legacy FCM token is still needed to deliver web push.
       body: JSON.stringify({
-        token,
         deviceId: deviceInfo.deviceId,
+        ...(fid && { fid }),
+        ...(token && { token }),
       }),
     });
 
@@ -104,15 +112,17 @@ export async function updateFcmToken(
 
 export async function getAndSaveFcmToken(accessToken: string): Promise<void> {
   try {
-    const token = await getFcmToken();
-    if (!token) return;
+    const [token, fid] = await Promise.all([getFcmToken(), getFid()]);
+    if (!token && !fid) return;
 
-    const savedToken = localStorage.getItem("deligo-fleet-fcm-token");
+    const current = `${token ?? ""}|${fid ?? ""}`;
 
-    // Only hit the update API if the token is actually new
-    if (token !== savedToken) {
-      await updateFcmToken(accessToken, token);
-      localStorage.setItem("deligo-fleet-fcm-token", token);
+    // Only hit the update API if the token or FID is new. A failed call throws before
+    // the value is stored, so it is retried on the next visit.
+    if (current !== localStorage.getItem(SYNC_KEY)) {
+      await updateFcmToken(accessToken, token, fid);
+      localStorage.setItem(SYNC_KEY, current);
+      localStorage.removeItem("deligo-fleet-fcm-token");
       console.log("FCM Token successfully updated in DB");
     }
   } catch (fcmError) {
