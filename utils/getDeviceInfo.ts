@@ -3,6 +3,7 @@ import Cookies from "js-cookie";
 import { UAParser } from "ua-parser-js";
 import { v4 as uuidv4 } from "uuid";
 import { getFcmToken } from "./fcmToken";
+import { getFid } from "./fid";
 
 export const getDeviceInfo = async () => {
   const parser = new UAParser();
@@ -23,6 +24,9 @@ export const getDeviceInfo = async () => {
     fcmToken = null;
   }
 
+  // Firebase Installation ID: the backend's push-device id (legacy fcmToken still sent).
+  const fid = await getFid();
+
   let deviceId = Cookies.get(DEVICE_KEY);
 
   if (!deviceId) {
@@ -35,6 +39,7 @@ export const getDeviceInfo = async () => {
     deviceType: "browser",
     deviceName: `${result.browser.name || 'Unknown'} ${result.browser.version || ''}`,
     fcmToken: fcmToken || "",
+    ...(fid && { fid }),
     isLoggedIn: true,
     userAgent: navigator.userAgent,
   };
