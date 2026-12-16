@@ -4,8 +4,11 @@
 
 /**
  * All Deliveries (5 Dec 2026): a status filter (Delivered by default), the
- * orders grouped by rider — Order Id, Customer Name, Amount, and the rider's
- * total under each — and the total of all riders at the end.
+ * orders grouped by rider — Order Id and Amount, and the rider's total under
+ * each — and the total of all riders at the end.
+ *
+ * No customer name (16 Dec 2026): a fleet manager does not need to see who
+ * ordered. The API still sends `customerId`; dropping it is for the backend.
  *
  * Amount is the delivery charge the customer paid, VAT included
  * (`delivery.totalDeliveryCharge`), the same € the cards used to show.
@@ -143,7 +146,6 @@ const AllDeliveries = ({ orders, status, failed }: { orders: any[]; status: Stat
                             <thead>
                                 <tr className="text-left text-xs uppercase tracking-wide text-gray-400">
                                     <th className="px-5 py-2 font-medium">{t('order_id')}</th>
-                                    <th className="px-5 py-2 font-medium">{t('ad_customer_name')}</th>
                                     <th className="px-5 py-2 text-right font-medium">{t('amount')}</th>
                                 </tr>
                             </thead>
@@ -154,14 +156,13 @@ const AllDeliveries = ({ orders, status, failed }: { orders: any[]; status: Stat
                                             <span className="mr-2">{order.orderId || order._id}</span>
                                             {status === 'ALL' && <StatusPill s={order.orderStatus} />}
                                         </td>
-                                        <td className="px-5 py-2 text-gray-800">{personName(order.customerId) || '—'}</td>
                                         <td className="px-5 py-2 text-right tabular-nums text-gray-900">{money(amountOf(order))}</td>
                                     </tr>
                                 ))}
                             </tbody>
                             <tfoot>
                                 <tr className="border-t border-gray-200 bg-gray-50 font-semibold">
-                                    <td className="px-5 py-2.5 text-gray-700" colSpan={2}>{t('ad_rider_total')}</td>
+                                    <td className="px-5 py-2.5 text-gray-700">{t('ad_rider_total')}</td>
                                     <td className="px-5 py-2.5 text-right tabular-nums text-gray-900" data-testid="ad-rider-total">
                                         {money(group.total)}
                                     </td>
