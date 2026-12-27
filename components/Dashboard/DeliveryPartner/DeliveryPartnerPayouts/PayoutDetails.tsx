@@ -9,6 +9,8 @@ import {
     ExternalLink,
     Clock,
     AlertCircle,
+    Download,
+    FileText,
     Package,
     Truck,
     Mail,
@@ -34,7 +36,6 @@ import { useState } from "react";
 import { useTranslation } from "@/hooks/use-translation";
 import { useStore } from "@/store/store";
 import CancelPartnerPayoutModal from "./CancelPartnerPayoutModal";
-import { generatePayoutPDF } from "@/utils/pdf/generatePayoutPDF";
 
 interface PayoutDetailsProps {
     payout: TRiderSettlement;
@@ -64,6 +65,7 @@ const PayoutDetails = ({ payout }: PayoutDetailsProps) => {
 
     const partner = payout.deliveryPartnerId;
     const manager = payout.fleetManagerId;
+    const invoiceUrl = `/agent/delivery-partner-payouts/${encodeURIComponent(payout._id ?? "")}/invoice?lang=${lang}`;
 
     return (
         <div className="space-y-6 bg-slate-50 min-h-screen pb-10">
@@ -225,6 +227,40 @@ const PayoutDetails = ({ payout }: PayoutDetailsProps) => {
                                         </Badge>
                                     </div>
                                 ))}
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {/* Invoice (once the payout is paid; drawn by ./invoice/route.ts) */}
+                    {payout.status === "PAID" && (
+                        <Card className="border-none shadow-sm">
+                            <CardContent className="flex flex-wrap items-center justify-between gap-4">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="p-2 bg-[#DC3173]/10 rounded-xl text-[#DC3173]">
+                                        <FileText size={20} />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <h2 className="text-lg font-semibold">{t("payout_invoice")}</h2>
+                                        <p className="text-xs text-slate-500">{t("payout_invoice_hint")}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <a
+                                        href={`${invoiceUrl}&view=1`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-1.5 text-sm text-[#DC3173] font-medium hover:underline"
+                                    >
+                                        <ExternalLink size={14} />
+                                        {t("open_pdf")}
+                                    </a>
+                                    <Button asChild className="bg-[#DC3173] hover:bg-[#DC3173]/90 text-white">
+                                        <a href={invoiceUrl}>
+                                            <Download size={16} />
+                                            {t("download_invoice")}
+                                        </a>
+                                    </Button>
+                                </div>
                             </CardContent>
                         </Card>
                     )}
@@ -472,14 +508,6 @@ const PayoutDetails = ({ payout }: PayoutDetailsProps) => {
                         </CardContent>
                     </Card>
 
-                    {payout.status === "PAID" && (
-                        <Button
-                            onClick={() => generatePayoutPDF(payout as TRiderSettlement, t, lang)}
-                            className="w-full bg-[#DC3173] hover:bg-[#DC3173]/90 text-white"
-                        >
-                            {t("download_statement")}
-                        </Button>
-                    )}
                     <div className="flex flex-row gap-5 items-center w-full">
                         {payout.status === "PENDING" && (
                             <Button

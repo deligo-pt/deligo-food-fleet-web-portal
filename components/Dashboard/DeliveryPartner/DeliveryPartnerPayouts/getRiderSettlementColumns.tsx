@@ -59,13 +59,13 @@ type TFunction = (key: string) => string;
 interface Params {
     t: TFunction;
     onViewDetails: (row: TRiderSettlement) => void;
-    onDownloadStatement?: (row: TRiderSettlement) => void;
+    onDownloadInvoice?: (row: TRiderSettlement) => void;
 }
 
 export function getRiderSettlementColumns({
     t,
     onViewDetails,
-    onDownloadStatement,
+    onDownloadInvoice,
 }: Params): Column<TRiderSettlement>[] {
     return [
         {
@@ -198,12 +198,12 @@ export function getRiderSettlementColumns({
                         </DropdownMenuItem>
 
                         {row.status === "PAID" && (
-                            onDownloadStatement && (
+                            onDownloadInvoice && (
                                 <DropdownMenuItem
                                     className="text-[#DC3173] font-semibold"
-                                    onClick={() => onDownloadStatement(row)}
+                                    onClick={() => onDownloadInvoice(row)}
                                 >
-                                    {t("download_statement")}
+                                    {t("download_invoice")}
                                 </DropdownMenuItem>
                             )
                         )}
