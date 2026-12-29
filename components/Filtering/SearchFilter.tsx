@@ -10,12 +10,15 @@ interface SearchFilterProps {
   paramName?: string;
   placeholder?: string;
   className?: string;
+  /** For a list far down a page: no jump to the top, and back to its first page. */
+  keepScroll?: boolean;
 }
 
 export default function SearchFilter({
   paramName = "searchTerm",
   placeholder,
   className = "",
+  keepScroll = false,
 }: SearchFilterProps) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -41,6 +44,11 @@ export default function SearchFilter({
     };
   }, []);
 
+  const go = (params: URLSearchParams) => {
+    if (keepScroll) params.delete("page");
+    router.push(`?${params.toString()}`, { scroll: !keepScroll });
+  };
+
   const updateURL = (term: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (term.trim()) {
@@ -48,7 +56,7 @@ export default function SearchFilter({
     } else {
       params.delete(paramName);
     }
-    router.push(`?${params.toString()}`);
+    go(params);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,7 +77,7 @@ export default function SearchFilter({
 
     const params = new URLSearchParams(searchParams.toString());
     params.delete(paramName);
-    router.push(`?${params.toString()}`);
+    go(params);
   };
 
   return (

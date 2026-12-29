@@ -7,9 +7,10 @@ interface IProps {
 }
 
 const EarningsOverviewPage = async ({ searchParams }: IProps) => {
-  const searchParamsObj = await searchParams;
-  const queryString = queryStringFormatter(searchParamsObj);
-  const earnings = await getFleetEarnings(queryString);
+  // `lang` is the panel's language, not a filter for the API.
+  const { lang: _lang, ...filters } = await searchParams;
+  void _lang;
+  const earnings = await getFleetEarnings(queryStringFormatter(filters));
 
   return (
     <div>

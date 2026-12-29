@@ -26,7 +26,8 @@ import {
 } from "recharts";
 
 interface IProps {
-    earnings: TFleetEarningsAnalytics;
+    /** Undefined when it could not be loaded. */
+    earnings?: TFleetEarningsAnalytics;
 }
 
 const EarningsOverview = ({ earnings }: IProps) => {
@@ -34,6 +35,10 @@ const EarningsOverview = ({ earnings }: IProps) => {
 
     const overview = earnings?.overview;
     const graph = earnings?.graph || [];
+    /** "—" when the earnings could not be loaded, not a false zero. */
+    const money = (amount?: number) => (amount === undefined ? "—" : `€${formatPrice(amount)}`);
+    /** The API sends "Week 43", in English only. */
+    const weekLabel = (week: string) => week.replace("Week", t("eo_week"));
 
     return (
         <div>
@@ -56,6 +61,12 @@ const EarningsOverview = ({ earnings }: IProps) => {
                 />
             </motion.div>
 
+            {!overview && (
+                <p role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                    {t("eo_load_failed")}
+                </p>
+            )}
+
             {/* ===== Primary KPI Cards ===== */}
             <div className="mt-10 mb-6">
                 <motion.div
@@ -69,28 +80,28 @@ const EarningsOverview = ({ earnings }: IProps) => {
                         color="text-green-600"
                         bgColor="bg-green-100"
                         title={t("net_fleet_earnings") || "Net Fleet Earnings"}
-                        value={`€${formatPrice(overview?.netFleetEarnings ?? 0)}`}
+                        value={money(overview?.netFleetEarnings)}
                     />
                     <FleetEarningsCard
                         Icon={TrendingUp}
                         color="text-[#DC3173]"
                         bgColor="bg-[#DC3173]/10"
                         title={t("monthly_earnings")}
-                        value={`€${formatPrice(overview?.monthlyEarnings ?? 0)}`}
+                        value={money(overview?.monthlyEarnings)}
                     />
                     <FleetEarningsCard
                         Icon={Users}
                         color="text-blue-600"
                         bgColor="bg-blue-100"
                         title={t("weekly_earnings")}
-                        value={`€${formatPrice(overview?.weeklyEarnings ?? 0)}`}
+                        value={money(overview?.weeklyEarnings)}
                     />
                     <FleetEarningsCard
                         Icon={Wallet}
                         color="text-amber-600"
                         bgColor="bg-amber-100"
                         title={t("current_unpaid_balance") || "Unpaid Balance"}
-                        value={`€${formatPrice(overview?.currentUnpaidBalance ?? 0)}`}
+                        value={money(overview?.currentUnpaidBalance)}
                     />
                 </motion.div>
             </div>
@@ -108,28 +119,28 @@ const EarningsOverview = ({ earnings }: IProps) => {
                         color="text-emerald-600"
                         bgColor="bg-emerald-100"
                         title={t("gross_inflow") || "Gross Inflow"}
-                        value={`€${formatPrice(overview?.grossInflow ?? 0)}`}
+                        value={money(overview?.grossInflow)}
                     />
                     <FleetEarningsCard
                         Icon={ArrowDownToLine}
                         color="text-indigo-600"
                         bgColor="bg-indigo-100"
                         title={t("total_rider_payable") || "Total Rider Payable"}
-                        value={`€${formatPrice(overview?.totalRiderPayable ?? 0)}`}
+                        value={money(overview?.totalRiderPayable)}
                     />
                     <FleetEarningsCard
                         Icon={Users}
                         color="text-violet-600"
                         bgColor="bg-violet-100"
                         title={t("rider_payable") || "Rider Payable"}
-                        value={`€${formatPrice(overview?.riderPayable ?? 0)}`}
+                        value={money(overview?.riderPayable)}
                     />
                     <FleetEarningsCard
                         Icon={Euro}
                         color="text-teal-600"
                         bgColor="bg-teal-100"
                         title={t("total_settled_to_riders") || "Settled to Riders"}
-                        value={`€${formatPrice(overview?.totalSettledToRiders ?? 0)}`}
+                        value={money(overview?.totalSettledToRiders)}
                     />
                 </motion.div>
             </div>
@@ -188,7 +199,8 @@ const EarningsOverview = ({ earnings }: IProps) => {
                                             stroke="#f0f0f0"
                                         />
                                         <XAxis
-                                            dataKey="name"
+                                            dataKey="week"
+                                            tickFormatter={weekLabel}
                                             axisLine={false}
                                             tickLine={false}
                                             tick={{
@@ -207,6 +219,8 @@ const EarningsOverview = ({ earnings }: IProps) => {
                                             tickFormatter={(value) => `€${value}`}
                                         />
                                         <Tooltip
+                                            labelFormatter={(label) => weekLabel(String(label))}
+                                            formatter={(value) => [`€${formatPrice(Number(value))}`, t("ad_fleet_earning")]}
                                             contentStyle={{
                                                 borderRadius: "8px",
                                                 border: "none",
