@@ -15,9 +15,6 @@ import {
     TRiderSettlement,
 } from "./getRiderSettlementColumns";
 import ExportPayouts from "./ExportPayouts";
-import { generatePayoutPDF } from "@/utils/pdf/generatePayoutPDF";
-import { getSinglePayout } from "@/services/dashboard/deliveryPartner/deliveryPartner";
-import type { TRiderSettlement as TRiderSettlementDetails } from "@/types/payout.type";
 import { toast } from "sonner";
 
 interface IProps {
@@ -32,18 +29,27 @@ const DeliveryPartnerPayouts = ({ payouts }: IProps) => {
 
     const sortOptions = getSortOptions(t);
 
-    // The list has the orders and the fleet manager only as ids, so the
-    // statement is made from the payout's full details.
-    const downloadStatement = async (row: TRiderSettlement) => {
-        const toastId = toast.loading(t("statement_preparing"));
+    // Fetched rather than opened, so a failure shows here and not on a blank page.
+    const downloadInvoice = async (row: TRiderSettlement) => {
+        const toastId = toast.loading(t("invoice_preparing"));
         try {
-            const payout = (await getSinglePayout(row._id)) as Partial<TRiderSettlementDetails>;
-            if (!payout?._id) throw new Error("Payout details not loaded");
-            generatePayoutPDF(payout as TRiderSettlementDetails, t, lang);
-            toast.success(t("statement_done"), { id: toastId });
+            const res = await fetch(
+                `/agent/delivery-partner-payouts/${encodeURIComponent(row._id)}/invoice?lang=${lang}`,
+            );
+            // An ended session answers with the login page.
+            if (!res.ok || res.headers.get("content-type") !== "application/pdf") {
+                throw new Error(`Invoice request failed (${res.status})`);
+            }
+            const url = URL.createObjectURL(await res.blob());
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `INV-${row._id.slice(-8).toUpperCase()}.pdf`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            toast.success(t("invoice_done"), { id: toastId });
         } catch (error) {
-            console.error("Statement download failed:", error);
-            toast.error(t("statement_failed"), { id: toastId });
+            console.error("Invoice download failed:", error);
+            toast.error(t("invoice_failed"), { id: toastId });
         }
     };
 
@@ -53,7 +59,7 @@ const DeliveryPartnerPayouts = ({ payouts }: IProps) => {
             const id = row.payoutId || row._id;
             router.push(`/agent/delivery-partner-payouts/${id}`);
         },
-        onDownloadStatement: downloadStatement,
+        onDownloadInvoice: downloadInvoice,
     });
 
     return (
