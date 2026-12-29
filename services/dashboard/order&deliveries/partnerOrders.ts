@@ -4,6 +4,14 @@ import { getAllOrders } from "./deliveries";
 
 const MAX_LIMIT = 100;
 
+export type TPartnerOrdersQuery = {
+  page?: string;
+  limit?: string;
+  searchTerm?: string;
+  /** "ready": only what the fleet can pay the rider now. */
+  payout?: string;
+};
+
 /**
  * One page of a single rider's orders, filtered and paged by the API
  * (`GET /orders?deliveryPartnerId=`, the rider's `_id`, measured 1 Dec 2026).
@@ -13,7 +21,7 @@ const MAX_LIMIT = 100;
  */
 export const getDeliveryPartnerOrders = async (
   partnerId: string | undefined,
-  query: { page?: string; limit?: string },
+  query: TPartnerOrdersQuery,
 ): Promise<{ success: boolean; data: TOrder[]; meta: TMeta }> => {
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(Number(query.limit)) || 10));
   const page = Math.max(1, Math.floor(Number(query.page)) || 1);
@@ -26,6 +34,14 @@ export const getDeliveryPartnerOrders = async (
         deliveryPartnerId: partnerId,
         limit: String(limit),
         page: String(pageNumber),
+        ...(query.searchTerm ? { searchTerm: query.searchTerm } : {}),
+        ...(query.payout === "ready"
+          ? {
+              orderStatus: "DELIVERED",
+              "payoutMetadata.fleet.isSettled": "true",
+              "payoutMetadata.rider.isSettled": "false",
+            }
+          : {}),
       }).toString(),
     );
 

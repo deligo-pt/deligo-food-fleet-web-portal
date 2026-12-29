@@ -39,9 +39,11 @@ interface IProps {
     data: TOrder[];
     meta: TMeta;
   }
+  /** Orders in payouts that are not settled yet; null when unknown. */
+  inPayout: string[] | null;
 }
 
-export const DeliveryPartnerDetails = ({ partner, orderResult }: IProps) => {
+export const DeliveryPartnerDetails = ({ partner, orderResult, inPayout }: IProps) => {
   const router = useRouter();
   const { t } = useTranslation();
 
@@ -560,7 +562,7 @@ export const DeliveryPartnerDetails = ({ partner, orderResult }: IProps) => {
         </DeliveryPartnerSection>
 
         {/* order section */}
-        <DeliveryPartnerOrdersSection orderResult={orderResult} deliveryPartnerId={partner?._id as string} />
+        <DeliveryPartnerOrdersSection orderResult={orderResult} inPayout={inPayout} deliveryPartnerId={partner?._id as string} riderName={fullName} />
       </div>
     </div>
   );

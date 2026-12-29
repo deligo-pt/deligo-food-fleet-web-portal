@@ -116,6 +116,7 @@ export default function Sidebar({ open, setOpen, agent }: IProps) {
           name: t("fleet_earnings_overview"),
           path: "/agent/earnings-overview",
         },
+        { name: t("rider_earnings"), path: "/agent/rider-earnings" },
         { name: t("payment_history"), path: "/agent/payment-history" },
       ],
     },

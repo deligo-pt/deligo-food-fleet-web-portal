@@ -15,14 +15,18 @@ import {
     TRiderSettlement,
 } from "./getRiderSettlementColumns";
 import ExportPayouts from "./ExportPayouts";
+import ReadyToPay from "./ReadyToPay";
+import type { TReadyToPay } from "@/services/dashboard/deliveryPartner/readyToPay";
 import { toast } from "sonner";
 
 interface IProps {
     partners: TDeliveryPartner[];
+    /** Null when it could not be loaded. */
+    ready: TReadyToPay | null;
     payouts: { data: TRiderSettlement[]; meta?: TMeta };
 }
 
-const DeliveryPartnerPayouts = ({ payouts }: IProps) => {
+const DeliveryPartnerPayouts = ({ payouts, ready }: IProps) => {
     const { t } = useTranslation();
     const lang = useStore((state) => state.lang);
     const router = useRouter();
@@ -75,6 +79,9 @@ const DeliveryPartnerPayouts = ({ payouts }: IProps) => {
                 />
             </motion.div>
 
+            <ReadyToPay ready={ready} />
+
+            <h2 className="mb-3 text-lg font-semibold text-gray-900">{t("rp_history")}</h2>
             <AllFilters
                 sortOptions={sortOptions}
                 actions={<ExportPayouts disabled={!payouts?.data?.length} />}

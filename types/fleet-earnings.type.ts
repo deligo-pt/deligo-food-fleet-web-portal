@@ -12,7 +12,9 @@ export type TFleetEarningsOverview = {
 };
 
 export type TFleetEarningsGraphPoint = {
-    name: string;
+    /** "Week 43" */
+    week: string;
+    year: number;
     earnings: number;
 };
 

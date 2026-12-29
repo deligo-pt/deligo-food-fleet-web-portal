@@ -174,6 +174,9 @@ export const settlePartnerPayout = async (payoutId: string, payload: {
 }) => {
   const result = await catchAsync(async () => {
     return await serverFetch.post(`/payouts/fleet/confirm-rider-settlement/${payoutId}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify(payload),
     });
   });

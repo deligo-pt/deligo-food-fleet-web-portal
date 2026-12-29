@@ -106,6 +106,12 @@ const SettlePayoutModal = ({ isOpen, onClose, payoutId }: SettleProps) => {
             return;
         }
 
+        // The API wants at least one of the two.
+        if (!referenceId.trim() && !file) {
+            toast.error(t("reference_or_proof_required"));
+            return;
+        }
+
         setLoading(true);
         const toastId = toast.loading(t("completing_settlement") || "Completing settlement...");
 
@@ -144,9 +150,10 @@ const SettlePayoutModal = ({ isOpen, onClose, payoutId }: SettleProps) => {
 
             const payload = {
                 paymentMethod,
-                referenceId: referenceId.trim() || "",
-                payoutProof: payoutProofUrl || "",
-                remarks: remarks.trim() || "",
+                // Left out when empty: the API refuses an empty proof.
+                referenceId: referenceId.trim() || undefined,
+                payoutProof: payoutProofUrl,
+                remarks: remarks.trim() || undefined,
             };
 
             const res = await settlePartnerPayout(payoutId, payload);
@@ -220,10 +227,7 @@ const SettlePayoutModal = ({ isOpen, onClose, payoutId }: SettleProps) => {
                     {/* Bank / transaction reference */}
                     <div className="space-y-2">
                         <Label htmlFor="referenceId">
-                            {t("reference_id") || "Reference ID"}/{t("transaction_id")}{" "}
-                            <span className="text-slate-400 font-normal">
-                                ({t("optional") || "optional"})
-                            </span>
+                            {t("reference_id") || "Reference ID"}/{t("transaction_id")}
                         </Label>
                         <Input
                             id="referenceId"
@@ -231,6 +235,7 @@ const SettlePayoutModal = ({ isOpen, onClose, payoutId }: SettleProps) => {
                             onChange={(e) => setReferenceId(e.target.value)}
                             placeholder="Ref: 123456789"
                         />
+                        <p className="text-xs text-slate-500">{t("reference_or_proof_required")}</p>
                     </div>
 
                     {/* Remarks */}
@@ -253,10 +258,7 @@ const SettlePayoutModal = ({ isOpen, onClose, payoutId }: SettleProps) => {
                     {/* Proof upload */}
                     <div className="space-y-2">
                         <Label>
-                            {t("payout_proof_screenshot_receipt") || "Payout proof"}{" "}
-                            <span className="text-slate-400 font-normal">
-                                ({t("optional") || "optional"})
-                            </span>
+                            {t("payout_proof_screenshot_receipt") || "Payout proof"}
                         </Label>
 
                         {!file ? (

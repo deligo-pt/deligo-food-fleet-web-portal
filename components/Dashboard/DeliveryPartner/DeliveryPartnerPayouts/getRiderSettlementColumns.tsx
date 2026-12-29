@@ -7,6 +7,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { Column } from "@/components/common/ReusableTable/ReusableTable";
 import { formatPrice } from "@/utils/formatPrice";
 import { formatDateTime } from "@/utils/formatter";
@@ -188,6 +189,12 @@ export function getRiderSettlementColumns({
             ),
             className: "text-right",
             accessor: (row) => (
+                <div className="flex items-center justify-end gap-3">
+                {row.status === "PENDING" && (
+                    <Button size="sm" onClick={() => onViewDetails(row)} className="bg-[#DC3173] text-white hover:bg-[#DC3173]/90">
+                        {t("settle_payout")}
+                    </Button>
+                )}
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <MoreVertical className="h-4 w-4 text-slate-400" />
@@ -209,6 +216,7 @@ export function getRiderSettlementColumns({
                         )}
                     </DropdownMenuContent>
                 </DropdownMenu>
+                </div>
             ),
         },
     ];
