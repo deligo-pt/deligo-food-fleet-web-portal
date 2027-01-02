@@ -179,7 +179,7 @@ export default function Documents({ partner }: { partner: TDeliveryPartner }) {
       formData.append("data", JSON.stringify({ docImageTitle: key }));
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/delivery-partners/${id}/docImage`,
+        `${process.env.API_BASE_URL}/delivery-partners/${id}/docImage`,
         {
           method: "PATCH",
           body: formData,

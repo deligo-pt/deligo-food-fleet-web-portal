@@ -19,7 +19,7 @@ export async function getFcmToken(): Promise<string | null> {
 
     // Add timeout to prevent infinite hang
     const tokenPromise = getToken(messaging, {
-      vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY!,
+      vapidKey: process.env.FIREBASE_VAPID_KEY!,
     });
 
     const token = await Promise.race([
@@ -46,7 +46,7 @@ export async function getFcmToken(): Promise<string | null> {
 
         // Retry with timeout
         const retryToken = await Promise.race([
-          getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY! }),
+          getToken(messaging, { vapidKey: process.env.FIREBASE_VAPID_KEY! }),
           new Promise<null>((_, reject) => setTimeout(() => reject(new Error("Retry timeout")), 8000))
         ]);
 
@@ -75,7 +75,7 @@ export async function updateFcmToken(
 ): Promise<void> {
   try {
     const deviceInfo = await getDeviceInfo();
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const baseUrl = process.env.API_BASE_URL;
 
     if (!baseUrl) {
       throw new Error("API base URL is not defined");
