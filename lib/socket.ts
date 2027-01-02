@@ -6,7 +6,7 @@ let SOSSocket: Socket | null = null;
 
 export const getSOSSocket = (token: string) => {
   if (!SOSSocket) {
-    SOSSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL!, {
+    SOSSocket = io(process.env.SOCKET_URL!, {
       auth: { token },
       withCredentials: true,
       transports: ["websocket"],
@@ -24,7 +24,7 @@ export const disconnectSOSSocket = () => {
 
 export const getSupportSocket = (token: string) => {
   if (!supportSocket) {
-    supportSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL!, {
+    supportSocket = io(process.env.SOCKET_URL!, {
       auth: { token },
       withCredentials: true,
       transports: ["websocket"],
@@ -42,7 +42,7 @@ export const disconnectSupportSocket = () => {
 
 export const getTopbarMessageIconSocket = (token: string) => {
   if (!topbarMessageIconSocket) {
-    topbarMessageIconSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL!, {
+    topbarMessageIconSocket = io(process.env.SOCKET_URL!, {
       auth: { token },
       withCredentials: true,
       transports: ["websocket"],
